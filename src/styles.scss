@@ -1,0 +1,23 @@
+@use '@infragistics/igniteui-angular/theming' as *;
+// カスタムパレットを使う場合は、次の行のコメントを外す:
+// $primary: #731963 !default;
+// $secondary: #ce5712 !default;
+// $app-palette: palette($primary, $secondary, $surface);
+
+/* autoprefixer grid: on */
+
+@include core();
+@include typography($font-family: $material-typeface, $type-scale: $material-type-scale);
+@include theme($default-palette);
+// CSS リセット。不要な場合や別のモジュールを使う場合はコメントアウトする
+@import 'minireset.css/minireset';
+/* グローバルなスタイルはこのファイルに追加する。ほかのスタイルファイルを読み込んでもよい */
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+}

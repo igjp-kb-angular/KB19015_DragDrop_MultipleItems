@@ -1,0 +1,83 @@
+<main class="board" [class.is-dragging]="dragCount() > 0">
+  @for (group of groups(); track group.id) {
+    <section class="group" [attr.aria-labelledby]="'heading-' + group.id">
+      <header class="group__header">
+        <h2 class="group__title" [id]="'heading-' + group.id">
+          {{ group.name }} <span class="group__count">({{ group.items.length }})</span>
+        </h2>
+      </header>
+
+      <div
+        #zone
+        class="group__zone"
+        igxDrop
+        [class.is-drop-target]="dropTarget()?.groupId === group.id"
+        (enter)="onZoneOver($event, group.id, zone)"
+        (over)="onZoneOver($event, group.id, zone)"
+        (leave)="onZoneLeave(group.id)"
+        (dropped)="onZoneDropped($event, group.id, zone)"
+      >
+        @if (group.items.length > 0) {
+          <div class="grid" role="list">
+            @for (item of group.items; track item.id; let i = $index) {
+              <!--
+                igxDrag は各サムネイルに 1 つずつ付ける。
+                複数選択時も、実際に igxDrag が動くのは掴んだ 1 要素だけで、
+                ほかの選択要素は is-dragged クラスで薄く表示するだけ (DOM からは外さない)。
+              -->
+              <div
+                class="thumb"
+                role="listitem"
+                [attr.data-thumb-index]="i"
+                [igxDrag]="item.id"
+                [ghostTemplate]="ghostTpl"
+                [cancelOnEscape]="true"
+                [class.is-selected]="selected().has(item.id)"
+                [class.is-dragged]="draggedSet().has(item.id)"
+                [class.drop-before]="dropTarget()?.groupId === group.id && dropTarget()?.index === i"
+                [class.drop-after]="$last && dropTarget()?.groupId === group.id && dropTarget()?.index === i + 1"
+                (dragStart)="onDragStart(item.id)"
+                (dragEnd)="onDragEnd($event)"
+                (transitioned)="onTransitioned()"
+                (dragClick)="toggle(item.id)"
+              >
+                <div class="thumb__preview" aria-hidden="true" [style.--thumb-hue]="item.hue"></div>
+                <!--
+                  チェックボックスで複数選択する。
+                  pointerdown の stopPropagation で、チェック操作がドラッグを開始しないようにする
+                -->
+                <igx-checkbox
+                  class="thumb__check"
+                  [checked]="selected().has(item.id)"
+                  (change)="setSelected(item.id, $event.checked)"
+                  (pointerdown)="$event.stopPropagation()"
+                >
+                  {{ item.label }}
+                </igx-checkbox>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="group__empty">ここにドロップできます</p>
+        }
+      </div>
+    </section>
+  }
+</main>
+
+<p class="visually-hidden" role="status">{{ status() }}</p>
+
+<!--
+   ghostTemplate で運んでいる件数を表示する
+-->
+<ng-template #ghostTpl>
+  <div class="ghost">
+    @if (dragCount() > 1) {
+      <div class="ghost__card ghost__card--back" aria-hidden="true"></div>
+    }
+    <div class="ghost__card">
+      <igx-icon aria-hidden="true">photo_library</igx-icon>
+      <span>{{ dragCount() }} 件を移動</span>
+    </div>
+  </div>
+</ng-template>
